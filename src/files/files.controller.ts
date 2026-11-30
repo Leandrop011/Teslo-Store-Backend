@@ -17,7 +17,9 @@ import { fileNamer, fileFilter } from './helpers/index';
 import { ConfigService } from '@nestjs/config';
 import { Auth } from '../auth/decorators';
 import { ValidRolesEnum } from '../auth/interfaces';
+import { ApiResponse, ApiTags } from '@nestjs/swagger';
 
+@ApiTags('Files')
 @Controller('files')
 @Auth()
 export class FilesController {
@@ -28,19 +30,24 @@ export class FilesController {
 
   // * ENDPOINT QUE DEVUELVE UNA IMAGE QUE YA SE CREO O ERROR
   @Get('product/:imageName')
+  @ApiResponse({status: 200, description: 'File founded'})
+  @ApiResponse({status: 404, description: 'File not founded'})
   findProductImage(
     // ? usamos res para controlar por completo de inicio a fin la response
     @Res() res: Response,
     @Param('imageName') imageName: string
   ) {
     const path = this.filesService.getStaticProductImage(imageName);
-
+    
     // ? usamos res para que deuelva la image en el path encontrado
     res.sendFile(path);
   }
 
   // * ENDPOINT QUE CARGA ARCHIVOS(CARGA DE ARCHIVOS SOLO EN EL BACKEND, NO DB)
   @Post('product')
+  @ApiResponse({status: 200, description: 'File updated'})
+  @ApiResponse({status: 400, description: 'Bad request'})
+  @ApiResponse({status: 403, description: 'Error: Forbidden token'})
   @Auth(ValidRolesEnum.admin, ValidRolesEnum.superUser)
   // ? usamos este interceptor para procesar los archivos
   // ? validar, guardar y asignar el nombre con su extension

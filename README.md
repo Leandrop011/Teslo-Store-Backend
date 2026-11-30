@@ -26,6 +26,11 @@ Teslo Shop API es el backend de una tienda de ropa. Permite registrar usuarios, 
 
 Cada producto guarda qué usuario lo creó o lo editó por última vez. Las acciones de escritura están restringidas por rol, y las imágenes se suben al servidor y se consultan por URL.
 
+# DOCUMENTACION EN POSTMAN: 
+```
+https://documenter.getpostman.com/view/50274547/2sBYHbrvhi
+```
+
 ## Características
 
 - **Autenticación con JWT** (registro, login y revalidación del token)
