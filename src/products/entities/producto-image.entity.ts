@@ -13,7 +13,7 @@ export class ProductImage{
     @Column(
         'text',{
             nullable: false
-        }
+        },
     )
     public url!: string;
 

@@ -73,6 +73,6 @@ export class CreateProductDto {
   @IsString({ each: true })
   @IsArray()
   @IsOptional()
-  public images?: string[];
+  public images!: string[];
 
 }

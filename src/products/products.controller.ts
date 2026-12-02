@@ -10,14 +10,14 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common';
 
+import { ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+
 import { ProductsService } from './products.service';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { CreateProductDto, UpdateProductDto } from './dto/index';
 import { PaginationDTO } from '../common/dto/pagination.dto';
 import { Auth, GetUser } from '../auth/decorators';
 import { ValidRolesEnum } from '../auth/interfaces';
 import { User } from '../auth/entities/user.entity';
-import { ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Product } from './entities';
 
 @ApiTags('Products') // * el tag en la documentacion en swager(de estos endpoints)

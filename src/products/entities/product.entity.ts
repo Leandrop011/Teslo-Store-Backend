@@ -124,9 +124,9 @@ export class Product {
         // * forma de hacer relaciones entre tablas
         () => ProductImage,
         (productImage) => productImage.product,
-        { cascade: true, eager: true }
-    ) 
-    public images?: ProductImage[]
+        { cascade: true, eager: true, }
+    )
+    public images?: ProductImage[];
 
     // ! RELACION USERS MANY TO ONE(AQUI SE CREA LA RELACION A user)
     @ManyToOne(

@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  HttpException,
   Injectable,
   InternalServerErrorException,
   Logger,
@@ -8,9 +9,9 @@ import {
 } from '@nestjs/common';
 
 import { InjectRepository } from '@nestjs/typeorm';
+import { JwtService } from '@nestjs/jwt';
 import { Repository } from 'typeorm';
 import * as bcrypt from "bcrypt";
-import { JwtService } from '@nestjs/jwt';
 
 import { User } from './entities/user.entity';
 import { CreateUserDTO, LoginUserDTO } from './dto/index';
@@ -78,7 +79,7 @@ export class AuthService {
       
       // ? si no lo encuentra(malas credenciales o not founded)
       if (!user) {
-        throw '400'
+        throw new NotFoundException('Error, user not founded(email incorrect)')
       }
       
       // ? usamos de bcrypt, el metodo compareSync, que esto nos sirve
@@ -88,7 +89,7 @@ export class AuthService {
       // ? y si se llega al mismo hash hay match y devuelve true
       // * seria necesario saber la password correcta para hacer match
       if (!bcrypt.compareSync(password, user.password)) {
-        throw '401'
+        throw new UnauthorizedException('Error, credentials incorrect(password)')
       }
       
       // ? retornamos
@@ -97,7 +98,7 @@ export class AuthService {
         email: user.email, 
         token: this.getJwToken({id: user.id})
       };
-    } catch (error) {
+    } catch (error: any) {
       this.handleDBExceptions(error);
     }
   }
@@ -124,18 +125,22 @@ export class AuthService {
   // * METODO QUE MANEJARA SEGUN UN CODIGO DE ERROR, EJECUTARA UNA EXCEPTION
   private handleDBExceptions(error: any): never {
     
-    if (error === '404' || error === '400') {
+    if (error.code === '404' || error.code === '400') {
       throw new NotFoundException('Error, user not founded');
     }
-
-    if (error === '401') {
+    
+    if (error.code === '401') {
       throw new UnauthorizedException('Error, credenciales incorrectas.');
     }
     
-    if (error === '23505') {
+    if (error.code === '23505') {
       throw new BadRequestException(`Error: ${error}`);
     }
     
+    // ? (si es un error propio de nest devolvemos ese error mismo que se nos dio(try))
+    // ? asi podemos eejcutar nuestras propias exception personalizadas
+    if (error instanceof HttpException) throw error;
+
     this.logger.log(`Error: ${error}`);
     
     throw new InternalServerErrorException('Error, check server logs');
